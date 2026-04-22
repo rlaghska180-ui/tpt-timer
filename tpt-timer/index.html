@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="ko"> 
+<head>
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8863743834882458"
+     crossorigin="anonymous"></script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <title>TimeSet - 효율적인 뽀모도로 타이머 & 할 일 관리</title>
+    <meta name="description" content="TimeSet(타임세트)은 집중과 휴식 사이클을 돕는 무료 웹 뽀모도로 타이머입니다. TODO 리스트 기능으로 생산성을 높여보세요.">
+    <meta name="keywords" content="타이머, 뽀모도로, 시간관리, 집중력, 온라인타이머, 타임세트, TimeSet, 35studio">
+    <meta name="author" content="35studio">
+    <link rel="canonical" href="https://tpt-timer.com">
+
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="TimeSet - 당신의 집중력을 위한 완벽한 선택">
+    <meta property="og:description" content="심플하고 강력한 웹 타이머로 업무 효율을 높이세요.">
+    <meta property="og:url" content="https://tpt-timer.com">
+    <meta property="og:image" content="https://tpt-timer.com/og-image.png">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="TimeSet - 무료 온라인 뽀모도로 타이머">
+    <meta name="twitter:description" content="할 일 목록과 타이머를 한 화면에서 관리하세요.">
+
+    <link rel="icon" href="/favicon.png" type="image/png">
+
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        /* 변수 설정 */
+        :root {
+            --bg-color: #0f0f0f;
+            --container-bg: #1a1a1a;
+            --text-color: #ffffff;
+            --item-bg: #252525;
+            --border-color: #2a2a2a;
+            --input-bg: #2a2a2a;
+            --input-border: #3a3a3a;
+            --btn-sub-bg: #333;
+            --btn-sub-text: #eee;
+            --btn-main-bg: #ffffff;
+            --btn-main-text: #000;
+            --todo-bg: #1f1f1f;
+        }
+
+        [data-theme="light"] {
+            --bg-color: #f5f5f7;
+            --container-bg: #ffffff;
+            --text-color: #1d1d1f;
+            --item-bg: #f0f0f2;
+            --border-color: #e5e5e7;
+            --input-bg: #ffffff;
+            --input-border: #d2d2d7;
+            --btn-sub-bg: #e5e5e7;
+            --btn-sub-text: #1d1d1f;
+            --btn-main-bg: #1d1d1f;
+            --btn-main-text: #ffffff;
+            --todo-bg: #f5f5f7;
+        }
+
+        /* 기본 스타일 */
+        body {
+            font-family: 'Pretendard', -apple-system, sans-serif;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            min-height: 100vh; margin: 0; background-color: var(--bg-color); color: var(--text-color); padding: 20px 0;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        .container {
+            text-align: center; background: var(--container-bg); padding: 30px; border-radius: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.1); width: 360px; z-index: 10;
+            border: 1px solid var(--border-color);
+            transition: background 0.3s ease, border 0.3s ease;
+        }
+        .timer-visual {
+            position: relative; width: 230px; height: 230px; margin: 10px auto;
+            border-radius: 50%; background: var(--item-bg); display: flex; justify-content: center; align-items: center;
+        }
+        #pie {
+            position: absolute; width: 100%; height: 100%; border-radius: 50%;
+            background: conic-gradient(#ea4335 100%, transparent 0%);
+            transition: background 0.2s linear;
+        }
+        .timer-center {
+            position: absolute; width: 195px; height: 195px; background: var(--container-bg);
+            border-radius: 50%; display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 2;
+            transition: background 0.3s ease;
+        }
+        #time-display { font-size: 3.2rem; font-weight: 800; color: var(--text-color); font-variant-numeric: tabular-nums; }
+        #status-text { font-weight: 900; font-size: 0.8rem; margin-bottom: 5px; letter-spacing: 2px; text-transform: uppercase; }
+        
+        input[type="number"], input[type="text"], select { 
+            background: var(--input-bg); border: 1px solid var(--input-border); color: var(--text-color); 
+            border-radius: 10px; text-align: center; outline: none; font-size: 0.85rem;
+        }
+        input[type="text"] { text-align: left; padding: 0 12px; width: 100%; height: 36px; }
+
+        .settings-column { 
+            display: grid; 
+            grid-template-columns: repeat(3, 1fr); 
+            gap: 10px; 
+            margin: 20px 0; 
+            transition: all 0.3s ease;
+        }
+
+        .setting-item {
+            display: flex; flex-direction: column; align-items: center; gap: 6px;
+            background: var(--item-bg); padding: 12px 5px; border-radius: 15px;
+            transition: opacity 0.3s ease;
+        }
+        .setting-label { font-size: 0.65rem; color: #888; font-weight: bold; }
+        .counter-group { display: flex; align-items: center; background: var(--btn-sub-bg); border-radius: 8px; padding: 2px; }
+        .btn-arrow { 
+            background: transparent; border: none; color: var(--text-color); width: 26px; height: 26px; 
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+        }
+        .num-input { 
+            width: 36px !important; border: none !important; background: transparent !important; 
+            font-weight: 800; font-size: 0.9rem !important; height: 26px !important;
+            color: var(--text-color) !important;
+        }
+
+        .settings-column.infinite-active #goal-setting-box {
+            opacity: 0.2;
+            pointer-events: none;
+            filter: grayscale(1);
+        }
+
+        .collapsible-area { overflow: hidden; transition: max-height 0.4s ease, opacity 0.3s ease; max-height: 400px; }
+        .collapsible-area.collapsed { max-height: 0 !important; opacity: 0 !important; pointer-events: none !important; margin-top: 0 !important; padding: 0 !important; }
+
+        .controls { display: flex; gap: 10px; margin: 20px 0; }
+        .controls button { flex: 1; height: 55px; border: none; border-radius: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.1s; }
+        .controls button:active { transform: scale(0.95); }
+        .btn-main { background: var(--btn-main-bg); color: var(--btn-main-text); }
+        .btn-sub { background: var(--btn-sub-bg); color: var(--btn-sub-text); }
+
+        .options-panel { background: var(--item-bg); border-radius: 20px; padding: 15px; margin-top: 10px; display: none; text-align: left; }
+        .options-panel.active { display: block; }
+        .option-item { margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; }
+
+        .btn-reset-all { 
+            width: 100%; padding: 10px; background: #ff4444; color: white; 
+            border: none; border-radius: 10px; cursor: pointer; margin-top: 10px; 
+            font-size: 0.75rem; font-weight: bold;
+        }
+
+        .memo-container { margin-top: 20px; text-align: left; background: var(--todo-bg); padding: 18px; border-radius: 25px; transition: all 0.4s ease; }
+        .todo-list { list-style: none; padding: 0; margin: 10px 0 0 0; max-height: 150px; overflow-y: auto; }
+        .todo-item { display: flex; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border-color); gap: 10px; }
+        .check-btn { color: #444; cursor: pointer; font-size: 22px; }
+        .check-btn.completed { color: #ea4335; }
+        .todo-text { flex: 1; font-size: 0.85rem; }
+        .todo-text.completed { text-decoration: line-through; color: #888; }
+        .btn-del { background: none; border: none; color: #ff4444; cursor: pointer; opacity: 0.6; }
+
+        input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="timer-visual">
+        <div id="pie"></div>
+        <div class="timer-center">
+            <div id="status-text">READY</div>
+            <div id="time-display">25:00</div>
+            <div id="cycle-count" style="color: #666; font-size: 0.75rem; margin-top:5px; font-weight: bold;">SET: 1 / 4</div>
+        </div>
+    </div>
+
+    <div id="setting-area" class="collapsible-area">
+        <div id="settings-grid" class="settings-column">
+            <div class="setting-item">
+                <span class="setting-label" id="label-work">WORK(M)</span>
+                <div class="counter-group">
+                    <button class="btn-arrow" onclick="adjustValue('workInput', -1)"><span class="material-icons">remove</span></button>
+                    <input type="number" id="workInput" class="num-input" value="25" onchange="validateAndInit()">
+                    <button class="btn-arrow" onclick="adjustValue('workInput', 1)"><span class="material-icons">add</span></button>
+                </div>
+            </div>
+            <div class="setting-item">
+                <span class="setting-label" id="label-break">REST(M)</span>
+                <div class="counter-group">
+                    <button class="btn-arrow" onclick="adjustValue('breakInput', -1)"><span class="material-icons">remove</span></button>
+                    <input type="number" id="breakInput" class="num-input" value="5" onchange="validateAndInit()">
+                    <button class="btn-arrow" onclick="adjustValue('breakInput', 1)"><span class="material-icons">add</span></button>
+                </div>
+            </div>
+            <div class="setting-item" id="goal-setting-box">
+                <span class="setting-label" id="label-target">GOAL</span>
+                <div class="counter-group">
+                    <button class="btn-arrow" onclick="adjustValue('targetInput', -1)"><span class="material-icons">remove</span></button>
+                    <input type="number" id="targetInput" class="num-input" value="4" onchange="validateAndInit()">
+                    <button class="btn-arrow" onclick="adjustValue('targetInput', 1)"><span class="material-icons">add</span></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button id="mainBtn" class="btn-main" onclick="toggleTimer()">
+            <span class="material-icons" id="mainIcon">play_arrow</span>
+        </button>
+        <button class="btn-sub" onclick="resetTimer()">
+            <span class="material-icons">refresh</span>
+        </button>
+        <button class="btn-sub" onclick="document.getElementById('options').classList.toggle('active')">
+            <span class="material-icons">settings</span>
+        </button>
+    </div>
+    
+    <div id="options" class="options-panel">
+        <div class="option-item">
+            <span id="opt-total-focus">TOTAL FOCUS TIME</span>
+            <span id="total-focus-display" style="font-weight: bold; color: #ea4335;">0m</span>
+        </div>
+        <div class="option-item">
+            <span id="opt-theme">THEME</span>
+            <select id="themeSelect" onchange="changeTheme(this.value)" style="width: 100px;">
+                <option value="dark">Dark</option>
+                <option value="light">Light</option>
+            </select>
+        </div>
+        <div class="option-item">
+            <span id="opt-lang">LANGUAGE</span>
+            <select id="langSelect" onchange="changeLanguage(this.value)" style="width: 100px;">
+                <option value="en">English</option> <option value="ko">한국어</option>
+                <option value="zh">中文</option>
+                <option value="ja">日本語</option>
+            </select>
+        </div>
+        <div class="option-item"><span id="opt-loop">INFINITE LOOP</span><input type="checkbox" id="infiniteLoop" onchange="updateUI()"></div>
+        <div class="option-item"><span id="opt-sound">ALARM SOUND</span><input type="checkbox" id="soundToggle" checked></div>
+        <button class="btn-reset-all" id="btn-reset-text" onclick="resetAllData()">RESET ALL</button>
+    </div>
+
+    <div id="todo-area" class="memo-container collapsible-area">
+        <div id="todo-input-area" class="collapsible-area">
+            <div class="todo-input-group" style="display: flex; gap:8px; align-items: flex-end;">
+                <div style="flex:1;">
+                    <span id="todo-label" style="font-size: 0.65rem; color: #888; font-weight: bold;">TODO LIST</span>
+                    <input type="text" id="todo-input" placeholder="..." onkeypress="if(event.keyCode==13) addTodo()">
+                </div>
+                <button class="btn-main" onclick="addTodo()" style="height:36px; width:45px; border-radius:10px;">
+                    <span class="material-icons">add</span>
+                </button>
+            </div>
+        </div>
+        <ul id="todo-list" class="todo-list"></ul>
+    </div>
+</div>
+
+<script>
+    const i18n = {
+        ko: { "ready": "준비 완료", "work": "집중 시간", "break": "휴식 시간", "done": "목표 달성!", "cycle": "SET", "add": "할 일 리스트", "confirm": "모든 데이터를 초기화할까요?", "opt_theme": "테마 설정", "opt_lang": "언어 설정", "opt_loop": "무한 세트 반복", "opt_sound": "알람 사운드", "btn_reset": "모든 데이터 초기화", "l_work": "집중(분)", "l_break": "휴식(분)", "l_target": "목표 세트", "total_focus": "총 집중 시간" },
+        en: { "ready": "READY", "work": "FOCUS", "break": "REST", "done": "GOAL MET!", "cycle": "SET", "add": "TODO LIST", "confirm": "Reset all data?", "opt_theme": "THEME", "opt_lang": "LANGUAGE", "opt_loop": "INFINITE LOOP", "opt_sound": "ALARM SOUND", "btn_reset": "RESET ALL", "l_work": "WORK(M)", "l_break": "REST(M)", "l_target": "GOAL", "total_focus": "TOTAL FOCUS TIME" },
+        zh: { "ready": "准备就绪", "work": "专注", "break": "休息", "done": "完成!", "cycle": "组", "add": "待办清单", "confirm": "重置数据？", "opt_theme": "主题", "opt_lang": "语言", "opt_loop": "无限循环", "opt_sound": "声音", "btn_reset": "重置", "l_work": "专注(分)", "l_break": "休息(分)", "l_target": "目标组", "total_focus": "累计专注时间" },
+        ja: { "ready": "準備完了", "work": "集中", "break": "休憩", "done": "達成!", "cycle": "セット", "add": "タ스크", "confirm": "初期화합니다か？", "opt_theme": "テーマ", "opt_lang": "言語", "opt_loop": "無限ループ", "opt_sound": "サウンド", "btn_reset": "初期化", "l_work": "集中(분)", "l_break": "休憩(분)", "l_target": "目標セット", "total_focus": "合計集中時間" }
+    };
+
+    let currentLang = 'en', timerId = null, totalSeconds, timeLeft, isWorkMode = true, isRunning = false, currentCycle = 1;
+    let totalFocusSeconds = parseInt(localStorage.getItem('tptTotalFocus')) || 0;
+
+    let audioCtx = null, gainNode = null;
+    const BEEP_URL = "https://actions.google.com/sounds/v1/alarms/beep_short.ogg";
+    const alarmSound = new Audio(BEEP_URL);
+    alarmSound.crossOrigin = "anonymous";
+
+    function initAudio() {
+        if (audioCtx) return;
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const source = audioCtx.createMediaElementSource(alarmSound);
+        gainNode = audioCtx.createGain();
+        gainNode.gain.value = 10.0; 
+        source.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+    }
+
+    function changeTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        localStorage.setItem('tptTheme', theme);
+    }
+
+    function changeLanguage(lang) {
+        currentLang = lang;
+        document.getElementById('opt-theme').textContent = i18n[lang].opt_theme;
+        document.getElementById('todo-label').textContent = i18n[lang].add;
+        document.getElementById('opt-lang').textContent = i18n[lang].opt_lang;
+        document.getElementById('opt-loop').textContent = i18n[lang].opt_loop;
+        document.getElementById('opt-sound').textContent = i18n[lang].opt_sound;
+        document.getElementById('btn-reset-text').textContent = i18n[lang].btn_reset;
+        document.getElementById('label-work').textContent = i18n[lang].l_work;
+        document.getElementById('label-break').textContent = i18n[lang].l_break;
+        document.getElementById('label-target').textContent = i18n[lang].l_target;
+        document.getElementById('opt-total-focus').textContent = i18n[lang].total_focus;
+        updateUI();
+    }
+
+    function playDoubleBeep() {
+        initAudio();
+        if (!document.getElementById('soundToggle').checked) return;
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        alarmSound.currentTime = 0; alarmSound.play();
+        setTimeout(() => { alarmSound.currentTime = 0; alarmSound.play(); }, 250);
+    }
+
+    function adjustValue(id, delta) {
+        if (isRunning) return;
+        if (id === 'targetInput' && document.getElementById('infiniteLoop').checked) return;
+        
+        const input = document.getElementById(id);
+        let val = (parseInt(input.value) || 0) + delta;
+        if (val < 0) val = 0;
+        input.value = val;
+        validateAndInit();
+    }
+
+    function validateAndInit() {
+        ['workInput', 'breakInput', 'targetInput'].forEach(id => {
+            const el = document.getElementById(id);
+            let val = parseInt(el.value);
+            if (isNaN(val) || val < 0) el.value = 0;
+            if (id === 'targetInput' && val < 1) el.value = 1;
+        });
+        if (!isRunning) initTimer();
+    }
+
+    function updateFocusTime() {
+        const h = Math.floor(totalFocusSeconds / 3600);
+        const m = Math.floor((totalFocusSeconds % 3600) / 60);
+        document.getElementById('total-focus-display').textContent = h > 0 ? `${h}h ${m}m` : `${m}m`;
+    }
+
+    function updateUI() {
+        const isInfinite = document.getElementById('infiniteLoop').checked;
+        const mins = Math.floor(timeLeft / 60), secs = timeLeft % 60;
+        document.getElementById('time-display').textContent = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        
+        const per = (timeLeft / totalSeconds) * 100;
+        document.getElementById('pie').style.background = `conic-gradient(${isWorkMode ? "#ea4335" : "#34a853"} ${per}%, transparent 0%)`; 
+        
+        const target = isInfinite ? "∞" : document.getElementById('targetInput').value;
+        document.getElementById('cycle-count').textContent = `${i18n[currentLang].cycle}: ${currentCycle} / ${target}`;
+        
+        document.getElementById('settings-grid').classList.toggle('infinite-active', isInfinite);
+
+        const statusEl = document.getElementById('status-text');
+        if (isRunning || timeLeft < totalSeconds) {
+            statusEl.textContent = i18n[currentLang][isWorkMode ? "work" : "break"];
+            statusEl.style.color = isWorkMode ? "#ea4335" : "#34a853";
+        } else {
+            statusEl.textContent = i18n[currentLang].ready;
+            statusEl.style.color = "var(--text-color)";
+        }
+
+        document.getElementById('mainIcon').textContent = isRunning ? "pause" : "play_arrow";
+        document.getElementById('setting-area').classList.toggle('collapsed', isRunning);
+        document.getElementById('todo-input-area').classList.toggle('collapsed', isRunning);
+
+        const todoArea = document.getElementById('todo-area');
+        if (isRunning && todos.length === 0) {
+            todoArea.classList.add('collapsed');
+        } else {
+            todoArea.classList.remove('collapsed');
+        }
+        updateFocusTime();
+    }
+
+    function initTimer() {
+        const workVal = parseInt(document.getElementById('workInput').value) || 0;
+        const breakVal = parseInt(document.getElementById('breakInput').value) || 0;
+        totalSeconds = (isWorkMode ? workVal : breakVal) * 60;
+        if (totalSeconds <= 0) totalSeconds = 1;
+        timeLeft = totalSeconds;
+        updateUI();
+    }
+
+    function toggleTimer() {
+        initAudio();
+        if (isRunning) {
+            clearInterval(timerId); isRunning = false; updateUI();
+        } else {
+            // 타이머 시작 시 옵션창 닫기 추가
+            document.getElementById('options').classList.remove('active');
+            
+            if (timeLeft <= 0) initTimer();
+            isRunning = true; updateUI();
+            timerId = setInterval(() => {
+                timeLeft--;
+                
+                if (isWorkMode) {
+                    totalFocusSeconds++;
+                    if (totalFocusSeconds % 60 === 0) {
+                        localStorage.setItem('tptTotalFocus', totalFocusSeconds);
+                    }
+                }
+
+                if (timeLeft < 0) {
+                    clearInterval(timerId); isRunning = false;
+                    localStorage.setItem('tptTotalFocus', totalFocusSeconds);
+                    playDoubleBeep();
+                    if (isWorkMode) {
+                        isWorkMode = false; initTimer(); toggleTimer();
+                    } else {
+                        const targetVal = parseInt(document.getElementById('targetInput').value);
+                        if (document.getElementById('infiniteLoop').checked || currentCycle < targetVal) {
+                            currentCycle++; isWorkMode = true; initTimer(); toggleTimer();
+                        } else {
+                            document.getElementById('status-text').textContent = i18n[currentLang].done;
+                            updateUI();
+                        }
+                    }
+                } else { updateUI(); }
+            }, 1000);
+        }
+    }
+
+    function resetTimer() { clearInterval(timerId); isRunning = false; isWorkMode = true; currentCycle = 1; initTimer(); }
+
+    function resetAllData() {
+        if (confirm(i18n[currentLang].confirm)) { localStorage.clear(); location.reload(); }
+    }
+
+    let todos = JSON.parse(localStorage.getItem('tptTodos')) || [];
+    function renderTodos() {
+        const list = document.getElementById('todo-list');
+        list.innerHTML = '';
+        todos.forEach((t, i) => {
+            const li = document.createElement('li');
+            li.className = 'todo-item';
+            li.innerHTML = `<span class="material-icons check-btn ${t.completed ? 'completed' : ''}" onclick="toggleTodo(${i})">${t.completed ? 'check_circle' : 'radio_button_unchecked'}</span>
+                <span class="todo-text ${t.completed ? 'completed' : ''}">${t.text}</span>
+                <button class="btn-del" onclick="deleteTodo(${i})"><span class="material-icons" style="font-size:16px;">delete</span></button>`;
+            list.appendChild(li);
+        });
+        localStorage.setItem('tptTodos', JSON.stringify(todos));
+        updateUI();
+    }
+    function addTodo() { const input = document.getElementById('todo-input'); if (input.value.trim()) { todos.push({text: input.value, completed: false}); input.value = ''; renderTodos(); } }
+    window.toggleTodo = function(i) { todos[i].completed = !todos[i].completed; renderTodos(); }
+    window.deleteTodo = function(i) { todos.splice(i, 1); renderTodos(); }
+
+    const savedTheme = localStorage.getItem('tptTheme') || 'dark';
+    document.getElementById('themeSelect').value = savedTheme;
+    changeTheme(savedTheme);
+
+    initTimer();
+    renderTodos();
+    changeLanguage(currentLang);
+</script>
+</body>
+</html>
